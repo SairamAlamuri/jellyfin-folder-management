@@ -1,6 +1,6 @@
 ﻿using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Entities;
-using MediaBrowser.Model.Options;
+using MediaBrowser.Model.Configuration;
 using MediaBrowser.Model.Tasks;
 
 namespace SubfolderLibrarySync;

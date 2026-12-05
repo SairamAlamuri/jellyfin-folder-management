@@ -24,7 +24,7 @@ jobs:
         run: |
           VERSION=${GITHUB_REF#refs/tags/v}
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          dotnet publish -c Release -o ./publish
+          dotnet publish -c Release -p:Version=${VERSION}.0 -o ./publish
           mkdir -p ./pkg ./artifacts
           cp ./publish/SubfolderLibrarySync.dll ./pkg/
           cat <<EOF > ./pkg/meta.json

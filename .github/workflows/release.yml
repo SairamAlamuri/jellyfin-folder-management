@@ -53,7 +53,7 @@ jobs:
           ZIP_FILE="SubfolderLibrarySync_${VERSION}.0.zip"
           CHECKSUM=$(md5sum ./artifacts/$ZIP_FILE | awk '{print $1}')
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          SOURCE_URL="https://github.com{{ github.repository }}/releases/download/${{ github.ref_name }}/$ZIP_FILE"
+          SOURCE_URL="https://github.com{VERSION}/$ZIP_FILE"
 
           cat <<EOF > manifest.json
           [
@@ -81,5 +81,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add manifest.json
-          git commit -m "Update manifest.json for ${{ github.ref_name }}"
+          git commit -m "Update manifest.json for v${VERSION}"
           git push origin HEAD:main

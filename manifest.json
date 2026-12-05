@@ -1,19 +1,19 @@
 [
   {
     "guid": "a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c",
-    "name": "Subfolder Library Sync",
+    "name": "Folder Management",
     "description": "Scans a configured parent folder and registers each immediate subfolder as its own standalone library in Jellyfin.",
-    "overview": "Automatically creates a separate Jellyfin library for every immediate subfolder.",
+    "overview": "Automatically adds and removes standalone Jellyfin libraries for subfolders inside a parent directory.",
     "owner": "SairamAlamuri",
     "category": "General",
     "versions": [
       {
-        "version": "1.0.3.0",
-        "changelog": "Release 1.0.3",
+        "version": "1.1.0.0",
+        "changelog": "Release 1.1.0",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/SairamAlamuri/jellyfin-subfolder-library-sync/releases/download/v1.0.3/SubfolderLibrarySync_1.0.3.0.zip",
-        "checksum": "bee5b03b2b450732bebc8097de43d508",
-        "timestamp": "2026-12-05T20:43:26Z"
+        "sourceUrl": "https://github.com/SairamAlamuri/jellyfin-subfolder-library-sync/releases/download/v1.1.0/SubfolderLibrarySync_1.1.0.0.zip",
+        "checksum": "c61a6601e16c39f5aa90efa33b9f0629",
+        "timestamp": "2026-12-05T20:54:00Z"
       }
     ]
   }

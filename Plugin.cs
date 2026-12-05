@@ -112,3 +112,4 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IDisposable
         GC.SuppressFinalize(this);
     }
 }
+

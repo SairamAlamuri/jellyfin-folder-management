@@ -5,7 +5,7 @@
     <title>Subfolder Library Sync</title>
 </head>
 <body>
-    <div id="SubfolderSyncConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select">
+    <div id="SubfolderSyncConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
         <div data-role="content">
             <div class="content-primary">
                 <form id="SubfolderSyncConfigForm">
@@ -26,6 +26,14 @@
                         <div class="fieldDescription">Content type assigned to newly created subfolder libraries.</div>
                     </div>
 
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="EnableAutoSync" name="EnableAutoSync" type="checkbox" is="emby-checkbox" />
+                            <span>Enable Auto Sync</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Automatically sync subfolders on Save and watch the parent folder for newly created subfolders.</div>
+                    </div>
+
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span>Save</span>
@@ -37,8 +45,20 @@
 
         <script type="text/javascript">
             var SubfolderSyncConfig = {
-                pluginUniqueId: 'a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c'
+                pluginUniqueId: 'a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c',
+                taskKey: 'SubfolderLibrarySyncTask'
             };
+
+            function triggerSubfolderSync() {
+                return ApiClient.getScheduledTasks().then(function (tasks) {
+                    var syncTask = tasks.find(function (t) {
+                        return t.Key === SubfolderSyncConfig.taskKey;
+                    });
+                    if (syncTask && syncTask.Id) {
+                        return ApiClient.startScheduledTask(syncTask.Id);
+                    }
+                });
+            }
 
             document.querySelector('#SubfolderSyncConfigPage')
                 .addEventListener('pageshow', function () {
@@ -46,6 +66,7 @@
                     ApiClient.getPluginConfiguration(SubfolderSyncConfig.pluginUniqueId).then(function (config) {
                         document.querySelector('#ParentFolderPath').value = config.ParentFolderPath || '';
                         document.querySelector('#CollectionType').value = config.CollectionType || 'homevideos';
+                        document.querySelector('#EnableAutoSync').checked = config.EnableAutoSync !== false;
                         Dashboard.hideLoadingMsg();
                     });
                 });
@@ -57,8 +78,15 @@
                     ApiClient.getPluginConfiguration(SubfolderSyncConfig.pluginUniqueId).then(function (config) {
                         config.ParentFolderPath = document.querySelector('#ParentFolderPath').value;
                         config.CollectionType = document.querySelector('#CollectionType').value;
+                        config.EnableAutoSync = document.querySelector('#EnableAutoSync').checked;
                         ApiClient.updatePluginConfiguration(SubfolderSyncConfig.pluginUniqueId, config).then(function (result) {
-                            Dashboard.processPluginConfigurationUpdateResult(result);
+                            if (config.EnableAutoSync) {
+                                triggerSubfolderSync().finally(function () {
+                                    Dashboard.processPluginConfigurationUpdateResult(result);
+                                });
+                            } else {
+                                Dashboard.processPluginConfigurationUpdateResult(result);
+                            }
                         });
                     });
                     return false;

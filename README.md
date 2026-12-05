@@ -24,7 +24,7 @@ A lightweight Jellyfin plugin that automatically scans a parent directory and re
    - **Repository Name:** `Subfolder Library Sync`
    - **Repository URL:**
      ```text
-     https://https://githubusercontent.comSairamAlamuri/jellyfin-subfolder-library-sync/main/manifest.json
+     https://raw.githubusercontent.com/SairamAlamuri/jellyfin-subfolder-library-sync/main/manifest.json
      ```
 3. Switch to the **Available** tab, search for **Subfolder Library Sync**, and click **Install**.
 4. **Restart** your Jellyfin server to activate the plugin.

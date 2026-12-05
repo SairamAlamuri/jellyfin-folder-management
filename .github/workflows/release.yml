@@ -94,3 +94,4 @@ jobs:
           git commit -m "Update manifest.json for ${TAG_NAME}"
           git pull --rebase origin main
           git push origin HEAD:main
+

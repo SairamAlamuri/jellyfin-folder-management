@@ -1,0 +1,46 @@
+﻿name: Release Jellyfin Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install JPRM
+        run: pip install jprm
+
+      - name: Build & Package Plugin
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          jprm --verbosity=debug plugin build . --output=./artifacts --version="$VERSION"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./artifacts/*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update manifest.json
+        run: |
+          REPO_URL="https://github.com{{ github.repository }}/releases/download/${{ github.ref_name }}"
+          jprm repo add ./manifest.json ./artifacts/*.zip --url="$REPO_URL"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add manifest.json
+          git commit -m "Update manifest.json for ${{ github.ref_name }}"
+          git push origin HEAD:main

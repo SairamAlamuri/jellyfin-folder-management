@@ -20,13 +20,25 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Install JPRM
-        run: pip install jprm
-
       - name: Build & Package Plugin
         run: |
           VERSION=${GITHUB_REF#refs/tags/v}
-          jprm --verbosity=debug plugin build . --output=./artifacts --version="$VERSION"
+          dotnet publish -c Release -o ./publish
+          mkdir -p ./pkg ./artifacts
+          cp ./publish/SubfolderLibrarySync.dll ./pkg/
+          cat <<EOF > ./pkg/meta.json
+          {
+            "guid": "a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c",
+            "name": "Subfolder Library Sync",
+            "description": "Scans a configured parent folder and registers each immediate subfolder as its own standalone library in Jellyfin.",
+            "overview": "Automatically creates a separate Jellyfin library for every immediate subfolder.",
+            "owner": "SairamAlamuri",
+            "category": "General",
+            "version": "${VERSION}.0",
+            "targetAbi": "12.4.0.0"
+          }
+          EOF
+          cd ./pkg && zip -r ../artifacts/SubfolderLibrarySync_${VERSION}.0.zip . && cd ..
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -37,8 +49,35 @@ jobs:
 
       - name: Update manifest.json
         run: |
-          REPO_URL="https://github.com{{ github.repository }}/releases/download/${{ github.ref_name }}"
-          jprm repo add ./manifest.json ./artifacts/*.zip --url="$REPO_URL"
+          VERSION=${GITHUB_REF#refs/tags/v}
+          ZIP_FILE="SubfolderLibrarySync_${VERSION}.0.zip"
+          CHECKSUM=$(md5sum ./artifacts/$ZIP_FILE | awk '{print $1}')
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          SOURCE_URL="https://github.com{{ github.repository }}/releases/download/${{ github.ref_name }}/$ZIP_FILE"
+
+          cat <<EOF > manifest.json
+          [
+            {
+              "guid": "a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c",
+              "name": "Subfolder Library Sync",
+              "description": "Scans a configured parent folder and registers each immediate subfolder as its own standalone library in Jellyfin.",
+              "overview": "Automatically creates a separate Jellyfin library for every immediate subfolder.",
+              "owner": "SairamAlamuri",
+              "category": "General",
+              "versions": [
+                {
+                  "version": "${VERSION}.0",
+                  "changelog": "Release ${VERSION}",
+                  "targetAbi": "12.4.0.0",
+                  "sourceUrl": "$SOURCE_URL",
+                  "checksum": "$CHECKSUM",
+                  "timestamp": "$TIMESTAMP"
+                }
+              ]
+            }
+          ]
+          EOF
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add manifest.json

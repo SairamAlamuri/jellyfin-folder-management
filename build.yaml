@@ -1,7 +1,7 @@
 ﻿name: "Subfolder Library Sync"
 guid: "a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c"
 version: "1.0.0.0"
-targetAbi: "10.10.0.0"
+targetAbi: "12.4.0.0"
 framework: "net8.0"
 overview: "Automatically creates a separate Jellyfin library for every immediate subfolder."
 description: "Scans a configured parent folder and registers each immediate subfolder as its own standalone library in Jellyfin."

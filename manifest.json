@@ -1,4 +1,4 @@
-﻿[
+[
   {
     "guid": "a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c",
     "name": "Subfolder Library Sync",
@@ -6,6 +6,15 @@
     "overview": "Automatically creates a separate Jellyfin library for every immediate subfolder.",
     "owner": "SairamAlamuri",
     "category": "General",
-    "versions": []
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "Release 1.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com{VERSION}/SubfolderLibrarySync_1.0.0.0.zip",
+        "checksum": "a4c689561efac7d22436a90d80af19bf",
+        "timestamp": "2026-12-05T20:15:57Z"
+      }
+    ]
   }
 ]

@@ -54,12 +54,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Update manifest.json
+        env:
+          SERVER_URL: ${{ github.server_url }}
+          REPO_NAME: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
         run: |
           VERSION=${GITHUB_REF#refs/tags/v}
           ZIP_FILE="SubfolderLibrarySync_${VERSION}.0.zip"
           CHECKSUM=$(md5sum ./artifacts/$ZIP_FILE | awk '{print $1}')
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          SOURCE_URL="https://github.com{VERSION}/$ZIP_FILE"
+          SOURCE_URL="${SERVER_URL}/${REPO_NAME}/releases/download/${TAG_NAME}/${ZIP_FILE}"
 
           cat <<EOF > manifest.json
           [
@@ -87,5 +91,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add manifest.json
-          git commit -m "Update manifest.json for v${VERSION}"
+          git commit -m "Update manifest.json for ${TAG_NAME}"
           git push origin HEAD:main

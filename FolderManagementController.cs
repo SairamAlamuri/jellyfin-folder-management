@@ -15,17 +15,18 @@ public class FolderManagementController : ControllerBase
     }
 
     [HttpPost("RemoveAllSubfolderLibraries")]
-    public async Task<ActionResult<object>> RemoveAllSubfolderLibraries()
+    public async Task<ActionResult<object>> RemoveAllSubfolderLibraries([FromQuery] bool deleteFromDisk = false)
     {
         var config = Plugin.Instance?.Configuration;
-        if (config == null || string.IsNullOrWhiteSpace(config.ParentFolderPath))
+        if (config == null || string.IsNullOrWhiteSpace(config.ParentFolderPath) || !Directory.Exists(config.ParentFolderPath))
         {
-            return BadRequest(new { message = "Parent folder path is not configured." });
+            return BadRequest(new { message = "Parent folder path is not configured or does not exist." });
         }
 
         var parentFullPath = Path.GetFullPath(config.ParentFolderPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var virtualFolders = _libraryManager.GetVirtualFolders();
-        int removedCount = 0;
+        int removedLibraries = 0;
+        int deletedFolders = 0;
 
         foreach (var vf in virtualFolders.ToList())
         {
@@ -41,10 +42,19 @@ public class FolderManagementController : ControllerBase
             if (isManagedChild)
             {
                 await _libraryManager.RemoveVirtualFolder(vf.Name, true).ConfigureAwait(false);
-                removedCount++;
+                removedLibraries++;
             }
         }
 
-        return Ok(new { removed = removedCount });
+        if (deleteFromDisk)
+        {
+            foreach (var dir in Directory.GetDirectories(parentFullPath))
+            {
+                Directory.Delete(dir, true);
+                deletedFolders++;
+            }
+        }
+
+        return Ok(new { removed = removedLibraries, deletedFolders = deletedFolders });
     }
 }

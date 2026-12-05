@@ -92,4 +92,5 @@ jobs:
           git config user.email "github-actions[bot]@https://github.com"
           git add manifest.json
           git commit -m "Update manifest.json for ${TAG_NAME}"
+          git pull --rebase origin main
           git push origin HEAD:main

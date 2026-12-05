@@ -12,6 +12,6 @@ A native Jellyfin plugin that automatically creates and removes standalone libra
 ## Installation
 
 1. Open **Dashboard > Plugins > Repositories** and click **+**.
-2. Add the repository URL: `https://raw.githubusercontent.com/SairamAlamuri/jellyfin-subfolder-library-sync/main/manifest.json`
+2. Add the repository URL: `https://raw.githubusercontent.com/SairamAlamuri/jellyfin-folder-management/main/manifest.json`
 3. Go to **Available**, install **Folder Management**, and **Restart** Jellyfin.
 4. Configure your **Parent Folder Path**, check **Enable Auto Sync**, and click **Save**.

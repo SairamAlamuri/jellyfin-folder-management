@@ -31,10 +31,8 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IDisposable
         ConfigurationChanged += (_, _) => ConfigureWatcher();
     }
 
-    public override string Name => "Subfolder Library Sync";
-
+    public override string Name => "Folder Management";
     public override Guid Id => Guid.Parse("a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c");
-
     public static Plugin? Instance { get; private set; }
 
     public IEnumerable<PluginPageInfo> GetPages()
@@ -74,8 +72,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IDisposable
         };
 
         _watcher.Created += OnFolderChanged;
+        _watcher.Deleted += OnFolderChanged;
         _watcher.Renamed += OnFolderChanged;
-        _logger.LogInformation("Subfolder Library Sync watching directory: {Path}", _watchedPath);
+        _logger.LogInformation("Folder Management watching directory: {Path}", _watchedPath);
     }
 
     private void OnFolderChanged(object sender, FileSystemEventArgs e)

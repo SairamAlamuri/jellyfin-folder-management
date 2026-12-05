@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Subfolder Library Sync</title>
+    <title>Folder Management</title>
 </head>
 <body>
     <div id="SubfolderSyncConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
@@ -12,7 +12,7 @@
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="ParentFolderPath">Parent Folder Path</label>
                         <input id="ParentFolderPath" name="ParentFolderPath" type="text" is="emby-input" />
-                        <div class="fieldDescription">Full path containing subfolders to add as separate libraries (e.g., D:\Media\Subfolders).</div>
+                        <div class="fieldDescription">Full path containing subfolders to manage as separate libraries (e.g., D:\Media\Subfolders).</div>
                     </div>
 
                     <div class="selectContainer">
@@ -31,20 +31,36 @@
                             <input id="EnableAutoSync" name="EnableAutoSync" type="checkbox" is="emby-checkbox" />
                             <span>Enable Auto Sync</span>
                         </label>
-                        <div class="fieldDescription checkboxFieldDescription">Automatically sync subfolders on Save and watch the parent folder for newly created subfolders.</div>
+                        <div class="fieldDescription checkboxFieldDescription">Automatically sync subfolders on Save and watch the parent folder for newly created or deleted subfolders.</div>
                     </div>
 
-                    <div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
+                            <input id="RemoveDeletedLibraries" name="RemoveDeletedLibraries" type="checkbox" is="emby-checkbox" />
+                            <span>Remove Deleted Subfolder Libraries</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Automatically removes Jellyfin libraries when their corresponding subfolder is deleted from disk (media files are never deleted).</div>
+                    </div>
+
+                    <div style="margin-bottom: 1.5em;">
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
                             <span>Save</span>
                         </button>
+                    </div>
+
+                    <div style="border-top: 1px solid rgba(255,255,255,0.12); padding-top: 1.5em;">
+                        <h3 style="margin-top: 0;">Danger Zone</h3>
+                        <button is="emby-button" type="button" id="BtnRemoveAllLibraries" class="raised block emby-button" style="background-color: #c62828; color: #fff;">
+                            <span>Remove All Subfolder Libraries</span>
+                        </button>
+                        <div class="fieldDescription" style="margin-top: 0.5em;">Removes all Jellyfin libraries pointing to subfolders inside the Parent Folder Path above. Your files on disk remain untouched.</div>
                     </div>
                 </form>
             </div>
         </div>
 
         <script type="text/javascript">
-            var SubfolderSyncConfig = {
+            var FolderMgmtConfig = {
                 pluginUniqueId: 'a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c',
                 taskKey: 'SubfolderLibrarySyncTask'
             };
@@ -52,7 +68,7 @@
             function triggerSubfolderSync() {
                 return ApiClient.getScheduledTasks().then(function (tasks) {
                     var syncTask = tasks.find(function (t) {
-                        return t.Key === SubfolderSyncConfig.taskKey;
+                        return t.Key === FolderMgmtConfig.taskKey;
                     });
                     if (syncTask && syncTask.Id) {
                         return ApiClient.startScheduledTask(syncTask.Id);
@@ -63,10 +79,11 @@
             document.querySelector('#SubfolderSyncConfigPage')
                 .addEventListener('pageshow', function () {
                     Dashboard.showLoadingMsg();
-                    ApiClient.getPluginConfiguration(SubfolderSyncConfig.pluginUniqueId).then(function (config) {
+                    ApiClient.getPluginConfiguration(FolderMgmtConfig.pluginUniqueId).then(function (config) {
                         document.querySelector('#ParentFolderPath').value = config.ParentFolderPath || '';
                         document.querySelector('#CollectionType').value = config.CollectionType || 'homevideos';
                         document.querySelector('#EnableAutoSync').checked = config.EnableAutoSync !== false;
+                        document.querySelector('#RemoveDeletedLibraries').checked = config.RemoveDeletedLibraries === true;
                         Dashboard.hideLoadingMsg();
                     });
                 });
@@ -75,11 +92,12 @@
                 .addEventListener('submit', function (e) {
                     e.preventDefault();
                     Dashboard.showLoadingMsg();
-                    ApiClient.getPluginConfiguration(SubfolderSyncConfig.pluginUniqueId).then(function (config) {
+                    ApiClient.getPluginConfiguration(FolderMgmtConfig.pluginUniqueId).then(function (config) {
                         config.ParentFolderPath = document.querySelector('#ParentFolderPath').value;
                         config.CollectionType = document.querySelector('#CollectionType').value;
                         config.EnableAutoSync = document.querySelector('#EnableAutoSync').checked;
-                        ApiClient.updatePluginConfiguration(SubfolderSyncConfig.pluginUniqueId, config).then(function (result) {
+                        config.RemoveDeletedLibraries = document.querySelector('#RemoveDeletedLibraries').checked;
+                        ApiClient.updatePluginConfiguration(FolderMgmtConfig.pluginUniqueId, config).then(function (result) {
                             if (config.EnableAutoSync) {
                                 triggerSubfolderSync().finally(function () {
                                     Dashboard.processPluginConfigurationUpdateResult(result);
@@ -90,6 +108,25 @@
                         });
                     });
                     return false;
+                });
+
+            document.querySelector('#BtnRemoveAllLibraries')
+                .addEventListener('click', function () {
+                    if (!confirm('Remove all Jellyfin libraries linked to subfolders inside your Parent Folder Path? (No files on disk will be deleted.)')) {
+                        return;
+                    }
+                    Dashboard.showLoadingMsg();
+                    ApiClient.ajax({
+                        type: 'POST',
+                        url: ApiClient.getUrl('FolderManagement/RemoveAllSubfolderLibraries'),
+                        dataType: 'json'
+                    }).then(function (res) {
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('Removed ' + (res.removed || 0) + ' subfolder libraries.');
+                    }).catch(function () {
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('Failed to remove libraries. Check that Parent Folder Path is saved.');
+                    });
                 });
         </script>
     </div>

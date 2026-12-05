@@ -23,6 +23,7 @@ jobs:
       - name: Build & Package Plugin
         run: |
           VERSION=${GITHUB_REF#refs/tags/v}
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           dotnet publish -c Release -o ./publish
           mkdir -p ./pkg ./artifacts
           cp ./publish/SubfolderLibrarySync.dll ./pkg/
@@ -35,7 +36,12 @@ jobs:
             "owner": "SairamAlamuri",
             "category": "General",
             "version": "${VERSION}.0",
-            "targetAbi": "12.4.0.0"
+            "changelog": "Release ${VERSION}",
+            "targetAbi": "12.4.0.0",
+            "timestamp": "$TIMESTAMP",
+            "assemblies": [
+              "SubfolderLibrarySync.dll"
+            ]
           }
           EOF
           cd ./pkg && zip -r ../artifacts/SubfolderLibrarySync_${VERSION}.0.zip . && cd ..

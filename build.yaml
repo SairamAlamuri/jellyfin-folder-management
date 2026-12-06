@@ -1,6 +1,6 @@
 ﻿name: "Folder Management"
 guid: "a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c"
-version: "1.4.0.0"
+version: "1.4.1.0"
 targetAbi: "12.4.0.0"
 framework: "net8.0"
 overview: "Automatically adds and removes standalone Jellyfin libraries for subfolders inside a parent directory."

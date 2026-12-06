@@ -65,12 +65,17 @@ jobs:
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
           SOURCE_URL="${SERVER_URL}/${REPO_NAME}/releases/download/${TAG_NAME}/${ZIP_FILE}"
 
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git fetch origin main
+          git checkout -f -B main origin/main
+
           cat <<EOF > manifest.json
           [
             {
               "guid": "a8f3b2c1-9d4e-4f7a-8b1c-2e5d6f7a8b9c",
               "name": "Folder Management",
-              "description": "Scans a configured parent folder and registers each immediate subfolder as its own standalone library in Jellyfin.",
+              "description": "Scans a configured parent folder, creates standalone Jellyfin libraries for immediate subfolders, watches for changes in real time, and lets you clean up deleted or all managed subfolder libraries.",
               "overview": "Automatically adds and removes standalone Jellyfin libraries for subfolders inside a parent directory.",
               "owner": "SairamAlamuri",
               "category": "General",
@@ -88,10 +93,6 @@ jobs:
           ]
           EOF
 
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
           git add manifest.json
           git commit -m "Update manifest.json for ${TAG_NAME}"
-          git pull --rebase origin main
-          git push origin HEAD:main
-
+          git push origin main

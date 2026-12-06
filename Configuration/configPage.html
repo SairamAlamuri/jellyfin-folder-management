@@ -12,7 +12,7 @@
                     <div class="inputContainer">
                         <label class="inputLabel inputLabelUnfocused" for="ParentFolderPath">Parent Folder Path</label>
                         <input id="ParentFolderPath" name="ParentFolderPath" type="text" is="emby-input" />
-                        <div class="fieldDescription">Full path containing subfolders to manage as separate libraries (e.g., E:\X Duplicate\Test).</div>
+                        <div class="fieldDescription">Full path containing subfolders to add as separate libraries (e.g., E:\X Duplicate\Test).</div>
                     </div>
 
                     <div class="selectContainer">
@@ -39,7 +39,7 @@
                             <input id="RemoveDeletedLibraries" name="RemoveDeletedLibraries" type="checkbox" is="emby-checkbox" />
                             <span>Remove Deleted Subfolder Libraries</span>
                         </label>
-                        <div class="fieldDescription checkboxFieldDescription">Automatically removes Jellyfin libraries when their corresponding subfolder is deleted from disk.</div>
+                        <div class="fieldDescription checkboxFieldDescription">Automatically removes any Jellyfin library whose folder no longer exists on disk (regardless of Parent Folder Path).</div>
                     </div>
 
                     <div style="margin-bottom: 1.5em;">
@@ -52,17 +52,17 @@
                         <h3 style="margin-top: 0;">Bulk Cleanup Actions</h3>
 
                         <div style="margin-bottom: 1em;">
-                            <button is="emby-button" type="button" id="BtnRemoveAllLibraries" class="raised block emby-button" style="background-color: #444; color: #fff;">
-                                <span>Remove All Subfolder Libraries (Keep Folders on Disk)</span>
+                            <button is="emby-button" type="button" id="BtnRemoveMissingLibraries" class="raised block emby-button" style="background-color: #2e7d32; color: #fff;">
+                                <span>Remove Missing Folder Libraries (Keep Files on Disk)</span>
                             </button>
-                            <div class="fieldDescription" style="margin-top: 0.4em;">Removes all Jellyfin libraries linked to subfolders in the Parent Folder Path without deleting your files.</div>
+                            <div class="fieldDescription" style="margin-top: 0.4em;">Scans all Jellyfin libraries regardless of Parent Folder Path and removes any library whose folders were already deleted from disk.</div>
                         </div>
 
                         <div>
-                            <button is="emby-button" type="button" id="BtnDeleteFoldersBulk" class="raised block emby-button" style="background-color: #b71c1c; color: #fff;">
-                                <span>Delete Subfolders &amp; Libraries in Bulk (Permanent)</span>
+                            <button is="emby-button" type="button" id="BtnRemoveAllLibraries" class="raised block emby-button" style="background-color: #444; color: #fff;">
+                                <span>Remove All Libraries (Keep Files on Disk)</span>
                             </button>
-                            <div class="fieldDescription" style="margin-top: 0.4em;">Permanently deletes all immediate subfolders inside the Parent Folder Path from disk AND removes their Jellyfin libraries.</div>
+                            <div class="fieldDescription" style="margin-top: 0.4em;">Removes all libraries from Jellyfin regardless of Parent Folder Path without deleting any files on disk.</div>
                         </div>
                     </div>
                 </form>
@@ -120,42 +120,42 @@
                     return false;
                 });
 
-            document.querySelector('#BtnRemoveAllLibraries')
+            document.querySelector('#BtnRemoveMissingLibraries')
                 .addEventListener('click', function () {
-                    if (!confirm('Remove all Jellyfin libraries linked to subfolders inside your Parent Folder Path? (Files on disk will be kept.)')) {
+                    if (!confirm('Scan all Jellyfin libraries and remove those whose folders no longer exist on disk?')) {
                         return;
                     }
                     Dashboard.showLoadingMsg();
                     ApiClient.ajax({
                         type: 'POST',
-                        url: ApiClient.getUrl('FolderManagement/RemoveAllSubfolderLibraries?deleteFromDisk=false'),
+                        url: ApiClient.getUrl('FolderManagement/RemoveMissingLibraries'),
                         dataType: 'json'
                     }).then(function (res) {
                         Dashboard.hideLoadingMsg();
-                        Dashboard.alert('Removed ' + (res.removed || 0) + ' subfolder libraries.');
+                        Dashboard.alert('Removed ' + (res.removed || 0) + ' libraries whose folders were missing on disk.');
                     }).catch(function () {
                         Dashboard.hideLoadingMsg();
-                        Dashboard.alert('Failed to remove libraries. Make sure Parent Folder Path is saved.');
+                        Dashboard.alert('Failed to clean up missing libraries.');
                     });
                 });
 
-            document.querySelector('#BtnDeleteFoldersBulk')
+            document.querySelector('#BtnRemoveAllLibraries')
                 .addEventListener('click', function () {
-                    var typed = prompt('WARNING: This will PERMANENTLY DELETE all subfolders and media files inside your Parent Folder Path from disk!\n\nType DELETE to confirm:');
-                    if (typed !== 'DELETE') {
+                    var typed = prompt('WARNING: This will remove ALL libraries from Jellyfin (your files on disk will stay untouched).\n\nType REMOVE to confirm:');
+                    if (typed !== 'REMOVE') {
                         return;
                     }
                     Dashboard.showLoadingMsg();
                     ApiClient.ajax({
                         type: 'POST',
-                        url: ApiClient.getUrl('FolderManagement/RemoveAllSubfolderLibraries?deleteFromDisk=true'),
+                        url: ApiClient.getUrl('FolderManagement/RemoveAllSubfolderLibraries'),
                         dataType: 'json'
                     }).then(function (res) {
                         Dashboard.hideLoadingMsg();
-                        Dashboard.alert('Deleted ' + (res.deletedFolders || 0) + ' folders from disk and removed ' + (res.removed || 0) + ' Jellyfin libraries.');
+                        Dashboard.alert('Removed ' + (res.removed || 0) + ' libraries from Jellyfin.');
                     }).catch(function () {
                         Dashboard.hideLoadingMsg();
-                        Dashboard.alert('Bulk delete failed. Check folder permissions and verify Parent Folder Path is saved.');
+                        Dashboard.alert('Failed to remove libraries.');
                     });
                 });
         </script>
